@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Load Fraud Sentinel admin assets on every admin page
+ * (needed for the sidebar menu icon)
+ *
+ * @link https://minsar.vercel.app/
+ * @author Minsar Team <saifali.openai@gmail.com>
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Minsar_FraudSentinel::css/admin-menu.css"/>
+    </head>
+</page>

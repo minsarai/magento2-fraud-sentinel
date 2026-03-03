@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * ACL configuration
+ *
+ * @link https://minsar.vercel.app/
+ * @author Minsar Team <saifali.openai@gmail.com>
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <!-- Fraud Sentinel is a top-level sidebar module – lives at admin root -->
+                <resource id="Minsar_FraudSentinel::fraud_sentinel" title="Fraud Sentinel" sortOrder="75">
+                    <resource id="Minsar_FraudSentinel::dashboard" title="Dashboard" sortOrder="10"/>
+                    <resource id="Minsar_FraudSentinel::incidents" title="Incidents" sortOrder="20"/>
+                    <resource id="Minsar_FraudSentinel::resolve" title="Resolve Incidents" sortOrder="30"/>
+                    <resource id="Minsar_FraudSentinel::config" title="Configuration" sortOrder="40"/>
+                </resource>
+
+            </resource>
+        </resources>
+    </acl>
+</config>

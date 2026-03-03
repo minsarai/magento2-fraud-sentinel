@@ -1,0 +1,134 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Database schema declaration
+ *
+ * @link https://minsar.vercel.app/
+ * @author Minsar Team <saifali.openai@gmail.com>
+ */
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+
+    <!-- Identity Clusters Table -->
+    <table name="minsar_fraud_cluster" resource="default" engine="innodb" comment="Fraud Identity Clusters">
+        <column xsi:type="int" name="cluster_id" unsigned="true" nullable="false" identity="true" comment="Cluster ID"/>
+        <column xsi:type="varchar" name="cluster_key" nullable="false" length="64" comment="Unique cluster hash"/>
+        <column xsi:type="varchar" name="cluster_type" nullable="false" length="50" comment="Cluster type (phone/address/device)"/>
+        <column xsi:type="varchar" name="phone" nullable="true" length="50" comment="Phone number"/>
+        <column xsi:type="varchar" name="address_hash" nullable="true" length="64" comment="Hashed address fingerprint"/>
+        <column xsi:type="text" name="linked_emails" nullable="true" comment="Linked email addresses (JSON)"/>
+        <column xsi:type="text" name="linked_customer_ids" nullable="true" comment="Linked customer IDs (JSON)"/>
+        <column xsi:type="text" name="linked_order_ids" nullable="true" comment="Linked order IDs (JSON)"/>
+        <column xsi:type="int" name="order_count" unsigned="true" nullable="false" default="0" comment="Total orders in cluster"/>
+        <column xsi:type="varchar" name="risk_level" nullable="false" length="20" default="low" comment="Risk level (low/medium/high/critical)"/>
+        <column xsi:type="timestamp" name="first_seen_at" nullable="false" default="CURRENT_TIMESTAMP" comment="First seen"/>
+        <column xsi:type="timestamp" name="last_seen_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Last seen"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="cluster_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="MINSAR_FRAUD_CLUSTER_KEY">
+            <column name="cluster_key"/>
+        </constraint>
+        <index referenceId="MINSAR_FRAUD_CLUSTER_PHONE" indexType="btree">
+            <column name="phone"/>
+        </index>
+        <index referenceId="MINSAR_FRAUD_CLUSTER_ADDRESS_HASH" indexType="btree">
+            <column name="address_hash"/>
+        </index>
+        <index referenceId="MINSAR_FRAUD_CLUSTER_RISK_LEVEL" indexType="btree">
+            <column name="risk_level"/>
+        </index>
+    </table>
+
+    <!-- Risk Scores Table -->
+    <table name="minsar_fraud_risk_score" resource="default" engine="innodb" comment="Fraud Risk Scores">
+        <column xsi:type="int" name="score_id" unsigned="true" nullable="false" identity="true" comment="Score ID"/>
+        <column xsi:type="varchar" name="entity_type" nullable="false" length="50" comment="Entity type (order/customer/quote)"/>
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" comment="Entity ID"/>
+        <column xsi:type="int" name="score" unsigned="true" nullable="false" default="0" comment="Risk score (0-100)"/>
+        <column xsi:type="text" name="signals" nullable="true" comment="Risk signals breakdown (JSON)"/>
+        <column xsi:type="varchar" name="action_taken" nullable="false" length="50" default="none" comment="Action taken (none/alert/hold/block)"/>
+        <column xsi:type="int" name="cluster_id" unsigned="true" nullable="true" comment="Related cluster ID"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true" comment="Customer ID"/>
+        <column xsi:type="varchar" name="order_increment_id" nullable="true" length="50" comment="Order increment ID"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="score_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="MINSAR_FRAUD_RISK_SCORE_CLUSTER_ID" table="minsar_fraud_risk_score" column="cluster_id" referenceTable="minsar_fraud_cluster" referenceColumn="cluster_id" onDelete="SET NULL"/>
+        <index referenceId="MINSAR_FRAUD_RISK_SCORE_ENTITY" indexType="btree">
+            <column name="entity_type"/>
+            <column name="entity_id"/>
+        </index>
+        <index referenceId="MINSAR_FRAUD_RISK_SCORE_CUSTOMER" indexType="btree">
+            <column name="customer_id"/>
+        </index>
+        <index referenceId="MINSAR_FRAUD_RISK_SCORE_ORDER" indexType="btree">
+            <column name="order_increment_id"/>
+        </index>
+    </table>
+
+    <!-- Fraud Incidents Table -->
+    <table name="minsar_fraud_incident" resource="default" engine="innodb" comment="Fraud Incidents">
+        <column xsi:type="int" name="incident_id" unsigned="true" nullable="false" identity="true" comment="Incident ID"/>
+        <column xsi:type="int" name="score_id" unsigned="true" nullable="true" comment="Related risk score ID"/>
+        <column xsi:type="int" name="cluster_id" unsigned="true" nullable="true" comment="Related cluster ID"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true" comment="Customer ID"/>
+        <column xsi:type="varchar" name="order_increment_id" nullable="true" length="50" comment="Order increment ID"/>
+        <column xsi:type="varchar" name="incident_type" nullable="false" length="50" comment="Type (multi_account/velocity_spike/geo_mismatch/cod_fraud/account_compromise)"/>
+        <column xsi:type="varchar" name="severity" nullable="false" length="20" default="medium" comment="Severity (low/medium/high/critical)"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="20" default="open" comment="Status (open/investigating/resolved/false_positive)"/>
+        <column xsi:type="text" name="description" nullable="false" comment="Incident description"/>
+        <column xsi:type="text" name="ai_analysis" nullable="true" comment="AI-generated analysis"/>
+        <column xsi:type="text" name="evidence" nullable="true" comment="Evidence data (JSON)"/>
+        <column xsi:type="varchar" name="resolved_by" nullable="true" length="255" comment="Resolved by admin user"/>
+        <column xsi:type="timestamp" name="resolved_at" nullable="true" comment="Resolved at"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created at"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="incident_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="MINSAR_FRAUD_INCIDENT_SCORE_ID" table="minsar_fraud_incident" column="score_id" referenceTable="minsar_fraud_risk_score" referenceColumn="score_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="MINSAR_FRAUD_INCIDENT_CLUSTER_ID" table="minsar_fraud_incident" column="cluster_id" referenceTable="minsar_fraud_cluster" referenceColumn="cluster_id" onDelete="SET NULL"/>
+        <index referenceId="MINSAR_FRAUD_INCIDENT_STATUS" indexType="btree">
+            <column name="status"/>
+        </index>
+        <index referenceId="MINSAR_FRAUD_INCIDENT_TYPE" indexType="btree">
+            <column name="incident_type"/>
+        </index>
+        <index referenceId="MINSAR_FRAUD_INCIDENT_SEVERITY" indexType="btree">
+            <column name="severity"/>
+        </index>
+        <index referenceId="MINSAR_FRAUD_INCIDENT_CUSTOMER" indexType="btree">
+            <column name="customer_id"/>
+        </index>
+    </table>
+
+    <!-- Velocity Tracking Table -->
+    <table name="minsar_fraud_velocity_log" resource="default" engine="innodb" comment="Fraud Velocity Tracking">
+        <column xsi:type="int" name="log_id" unsigned="true" nullable="false" identity="true" comment="Log ID"/>
+        <column xsi:type="varchar" name="event_type" nullable="false" length="50" comment="Event type (account_created/order_placed/otp_requested)"/>
+        <column xsi:type="varchar" name="identifier_type" nullable="false" length="50" comment="Identifier type (ip/phone/email/address)"/>
+        <column xsi:type="varchar" name="identifier_value" nullable="false" length="255" comment="Identifier value"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true" comment="Customer ID"/>
+        <column xsi:type="varchar" name="ip_address" nullable="true" length="45" comment="IP address"/>
+        <column xsi:type="int" name="event_count" unsigned="true" nullable="false" default="1" comment="Event count in window"/>
+        <column xsi:type="timestamp" name="window_start" nullable="false" default="CURRENT_TIMESTAMP" comment="Window start time"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="log_id"/>
+        </constraint>
+        <index referenceId="MINSAR_FRAUD_VELOCITY_IDENTIFIER" indexType="btree">
+            <column name="identifier_type"/>
+            <column name="identifier_value"/>
+        </index>
+        <index referenceId="MINSAR_FRAUD_VELOCITY_WINDOW" indexType="btree">
+            <column name="window_start"/>
+        </index>
+        <index referenceId="MINSAR_FRAUD_VELOCITY_EVENT" indexType="btree">
+            <column name="event_type"/>
+        </index>
+    </table>
+
+</schema>

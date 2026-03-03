@@ -1,0 +1,102 @@
+{
+    "minsar_fraud_cluster": {
+        "column": {
+            "cluster_id": true,
+            "cluster_key": true,
+            "cluster_type": true,
+            "phone": true,
+            "address_hash": true,
+            "linked_emails": true,
+            "linked_customer_ids": true,
+            "linked_order_ids": true,
+            "order_count": true,
+            "risk_level": true,
+            "first_seen_at": true,
+            "last_seen_at": true,
+            "created_at": true
+        },
+        "index": {
+            "MINSAR_FRAUD_CLUSTER_PHONE": true,
+            "MINSAR_FRAUD_CLUSTER_ADDRESS_HASH": true,
+            "MINSAR_FRAUD_CLUSTER_RISK_LEVEL": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MINSAR_FRAUD_CLUSTER_KEY": true
+        }
+    },
+    "minsar_fraud_risk_score": {
+        "column": {
+            "score_id": true,
+            "entity_type": true,
+            "entity_id": true,
+            "score": true,
+            "signals": true,
+            "action_taken": true,
+            "cluster_id": true,
+            "customer_id": true,
+            "order_increment_id": true,
+            "created_at": true
+        },
+        "index": {
+            "MINSAR_FRAUD_RISK_SCORE_ENTITY": true,
+            "MINSAR_FRAUD_RISK_SCORE_CUSTOMER": true,
+            "MINSAR_FRAUD_RISK_SCORE_ORDER": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MINSAR_FRAUD_RISK_SCORE_CLUSTER_ID": true
+        }
+    },
+    "minsar_fraud_incident": {
+        "column": {
+            "incident_id": true,
+            "score_id": true,
+            "cluster_id": true,
+            "customer_id": true,
+            "order_increment_id": true,
+            "incident_type": true,
+            "severity": true,
+            "status": true,
+            "description": true,
+            "ai_analysis": true,
+            "evidence": true,
+            "resolved_by": true,
+            "resolved_at": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "MINSAR_FRAUD_INCIDENT_STATUS": true,
+            "MINSAR_FRAUD_INCIDENT_TYPE": true,
+            "MINSAR_FRAUD_INCIDENT_SEVERITY": true,
+            "MINSAR_FRAUD_INCIDENT_CUSTOMER": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MINSAR_FRAUD_INCIDENT_SCORE_ID": true,
+            "MINSAR_FRAUD_INCIDENT_CLUSTER_ID": true
+        }
+    },
+    "minsar_fraud_velocity_log": {
+        "column": {
+            "log_id": true,
+            "event_type": true,
+            "identifier_type": true,
+            "identifier_value": true,
+            "customer_id": true,
+            "ip_address": true,
+            "event_count": true,
+            "window_start": true,
+            "created_at": true
+        },
+        "index": {
+            "MINSAR_FRAUD_VELOCITY_IDENTIFIER": true,
+            "MINSAR_FRAUD_VELOCITY_WINDOW": true,
+            "MINSAR_FRAUD_VELOCITY_EVENT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

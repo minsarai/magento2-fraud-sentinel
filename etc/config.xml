@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Default configuration values
+ *
+ * @link https://minsar.vercel.app/
+ * @author Minsar Team <saifali.openai@gmail.com>
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <minsar_fraudsentinel>
+            <general>
+                <enabled>1</enabled>
+                <enable_logging>1</enable_logging>
+                <retention_days>90</retention_days>
+            </general>
+            <scoring>
+                <auto_hold_threshold>70</auto_hold_threshold>
+                <auto_block_threshold>90</auto_block_threshold>
+                <alert_threshold>50</alert_threshold>
+                <cod_extra_weight>15</cod_extra_weight>
+            </scoring>
+            <ai>
+                <enabled>0</enabled>
+                <provider>gemini</provider>
+                <timeout_ms>30000</timeout_ms>
+            </ai>
+        </minsar_fraudsentinel>
+    </default>
+</config>

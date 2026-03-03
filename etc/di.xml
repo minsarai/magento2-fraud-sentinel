@@ -1,0 +1,140 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Dependency injection configuration
+ *
+ * @link https://minsar.vercel.app/
+ * @author Minsar Team <saifali.openai@gmail.com>
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+
+    <!-- Risk Scoring Rules - registered in priority order (AI detector runs last) -->
+    <type name="Minsar\FraudSentinel\Model\RiskScorer">
+        <arguments>
+            <argument name="rules" xsi:type="array">
+                <item name="identity_cluster" xsi:type="object">Minsar\FraudSentinel\Model\Rule\IdentityClusterRule</item>
+                <item name="velocity"         xsi:type="object">Minsar\FraudSentinel\Model\Rule\VelocityRule</item>
+                <item name="account_age"      xsi:type="object">Minsar\FraudSentinel\Model\Rule\AccountAgeRule</item>
+                <item name="geo_mismatch"     xsi:type="object">Minsar\FraudSentinel\Model\Rule\GeoMismatchRule</item>
+                <item name="phone_pattern"    xsi:type="object">Minsar\FraudSentinel\Model\Rule\PhonePatternRule</item>
+                <item name="cod_high_risk"    xsi:type="object">Minsar\FraudSentinel\Model\Rule\CodHighRiskRule</item>
+                <item name="ai_detector"      xsi:type="object">Minsar\FraudSentinel\Model\Rule\AiDetectorRule</item>
+            </argument>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <!-- Custom Logger: writes to var/log/minsar_fraudsentinel.log -->
+    <virtualType name="MinsarFraudSentinelLogger" type="Monolog\Logger">
+        <arguments>
+            <argument name="name" xsi:type="string">minsar_fraudsentinel</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="system" xsi:type="object">MinsarFraudSentinelLogHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="MinsarFraudSentinelLogHandler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/minsar_fraudsentinel.log</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Inject shared logger into all services that need it -->
+    <type name="Minsar\FraudSentinel\Model\ClusterBuilder">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="Minsar\FraudSentinel\Plugin\OrderPlaceBeforePlugin">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="Minsar\FraudSentinel\Observer\CustomerRegisterObserver">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="Minsar\FraudSentinel\Observer\OrderPlaceAfterObserver">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <!-- Logger injection for rules that perform DB queries -->
+    <type name="Minsar\FraudSentinel\Model\Rule\VelocityRule">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="Minsar\FraudSentinel\Model\Rule\IdentityClusterRule">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <!-- AI Detector Rule: logger + Settings injected via type hint, logger explicitly bound -->
+    <type name="Minsar\FraudSentinel\Model\Rule\AiDetectorRule">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <!-- AI Clients: inject shared logger so all API errors are traceable -->
+    <type name="Minsar\FraudSentinel\Model\Ai\GeminiClient">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="Minsar\FraudSentinel\Model\Ai\OpenAiClient">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <type name="Minsar\FraudSentinel\Model\Ai\ClaudeClient">
+        <arguments>
+            <argument name="logger" xsi:type="object">MinsarFraudSentinelLogger</argument>
+        </arguments>
+    </type>
+
+    <!-- Order Management Plugin: intercepts place() to score orders before DB write -->
+    <type name="Magento\Sales\Api\OrderManagementInterface">
+        <plugin name="minsar_fraud_order_place_before"
+                type="Minsar\FraudSentinel\Plugin\OrderPlaceBeforePlugin"
+                sortOrder="10"/>
+    </type>
+
+    <!-- Console Commands -->
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="minsar_fraud_scan" xsi:type="object">Minsar\FraudSentinel\Console\Command\ScanCommand</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- UI Component Data Provider: SearchResult virtual type for incident grid -->
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="fraudsentinel_incident_listing_data_source" xsi:type="string">Minsar\FraudSentinel\Model\ResourceModel\Incident\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <virtualType name="Minsar\FraudSentinel\Model\ResourceModel\Incident\Grid\Collection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable"     xsi:type="string">minsar_fraud_incident</argument>
+            <argument name="resourceModel" xsi:type="string">Minsar\FraudSentinel\Model\ResourceModel\Incident</argument>
+        </arguments>
+    </virtualType>
+
+</config>

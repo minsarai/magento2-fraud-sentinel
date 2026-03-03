@@ -1,0 +1,14 @@
+/**
+ * Fraud Sentinel admin menu icon
+ *
+ * Targets the top-level sidebar <li class="item-fraud-sentinel">.
+ * The Admin Icons font-family is already applied to level-0 a:before
+ * via the admin__menu-link() mixin – we only need to set the glyph content.
+ *
+ * \e61b = lock glyph in the Admin Icons icon font
+ *
+ * @link https://minsar.vercel.app/
+ */
+.item-fraud-sentinel > a:before {
+    content: '\e61b';
+}

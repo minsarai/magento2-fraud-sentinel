@@ -1,0 +1,47 @@
+{
+    "name": "minsarai/magento2-fraud-sentinel",
+    "description": "AI-powered fraud detection and prevention for Magento 2 - identity clustering, risk scoring, and automated order protection",
+    "type": "magento2-module",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Minsar Team",
+            "email": "saifali.openai@gmail.com",
+            "homepage": "https://minsar.vercel.app"
+        }
+    ],
+    "keywords": [
+        "magento2",
+        "fraud-detection",
+        "ai",
+        "risk-scoring",
+        "identity-clustering",
+        "ecommerce-security",
+        "gemini",
+        "openai"
+    ],
+    "homepage": "https://minsar.vercel.app",
+    "support": {
+        "issues": "https://github.com/minsarai/magento2-fraud-sentinel/issues",
+        "source": "https://github.com/minsarai/magento2-fraud-sentinel"
+    },
+    "require": {
+        "php": ">=8.1",
+        "magento/framework": ">=103.0",
+        "magento/module-backend": ">=102.0",
+        "magento/module-config": ">=101.2",
+        "magento/module-sales": ">=103.0",
+        "magento/module-customer": ">=103.0",
+        "magento/module-checkout": ">=100.4",
+        "magento/module-cron": ">=100.4"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Minsar\\FraudSentinel\\": ""
+        }
+    },
+    "version": "1.0.0"
+}

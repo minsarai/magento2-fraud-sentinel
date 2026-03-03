@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * System configuration
+ *
+ * @link https://minsar.vercel.app/
+ * @author Minsar Team <saifali.openai@gmail.com>
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="minsar" translate="label" sortOrder="400">
+            <label>Minsar</label>
+        </tab>
+        <section id="minsar_fraudsentinel" translate="label" type="text" sortOrder="200" showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>Fraud Sentinel</label>
+            <tab>minsar</tab>
+            <resource>Minsar_FraudSentinel::config</resource>
+
+            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>General Settings</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable Module</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Enable/disable Fraud Sentinel protection</comment>
+                </field>
+                <field id="enable_logging" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable Logging</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Log fraud scoring details to var/log/minsar_fraudsentinel.log</comment>
+                </field>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Data Retention (Days)</label>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <comment>Number of days to keep fraud data (default: 90)</comment>
+                </field>
+            </group>
+
+            <group id="scoring" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Risk Scoring</label>
+                <field id="auto_hold_threshold" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Auto-Hold Threshold</label>
+                    <validate>validate-digits validate-digits-range digits-range-1-100</validate>
+                    <comment>Orders scoring above this value will be automatically held for review (default: 70)</comment>
+                </field>
+                <field id="auto_block_threshold" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Auto-Block Threshold</label>
+                    <validate>validate-digits validate-digits-range digits-range-1-100</validate>
+                    <comment>Orders scoring above this value will be automatically blocked (default: 90)</comment>
+                </field>
+                <field id="alert_threshold" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Alert Threshold</label>
+                    <validate>validate-digits validate-digits-range digits-range-1-100</validate>
+                    <comment>Orders scoring above this value will trigger an admin alert (default: 50)</comment>
+                </field>
+                <field id="cod_extra_weight" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>COD Extra Weight</label>
+                    <validate>validate-digits validate-digits-range digits-range-0-50</validate>
+                    <comment>Extra risk points added when payment method is Cash on Delivery (default: 15)</comment>
+                </field>
+            </group>
+
+            <group id="ai" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>AI Configuration</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable AI Analysis</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Enable AI-powered fraud pattern explanation</comment>
+                </field>
+                <field id="provider" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>AI Provider</label>
+                    <source_model>Minsar\FraudSentinel\Model\Config\Source\AiProvider</source_model>
+                    <comment>Select AI provider (Gemini or OpenAI)</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="api_key" translate="label comment" type="obscure" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>API Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <comment>API key for selected provider</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="timeout_ms" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>API Timeout (ms)</label>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                    <comment>API request timeout in milliseconds (default: 30000)</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+
+        </section>
+    </system>
+</config>

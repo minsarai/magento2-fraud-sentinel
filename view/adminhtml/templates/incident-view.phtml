@@ -1,0 +1,141 @@
+<?php
+/**
+ * Incident Detail View Template
+ *
+ * @var \Minsar\FraudSentinel\Block\Adminhtml\IncidentView $block
+ */
+$incident = $block->getIncident();
+?>
+<style>
+    .incident-detail { padding: 20px 0; max-width: 900px; }
+    .incident-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; }
+    .incident-header h1 { margin: 0; font-size: 20px; }
+    .incident-meta { display: flex; gap: 10px; align-items: center; }
+    .incident-section { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .incident-section h2 { margin: 0 0 15px; font-size: 16px; color: #333; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; }
+    .incident-field { display: flex; margin-bottom: 10px; }
+    .incident-field .label { font-weight: 600; width: 180px; color: #666; flex-shrink: 0; }
+    .incident-field .value { color: #333; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .badge-critical { background: #fde0df; color: #e02b27; }
+    .badge-high { background: #fde8d0; color: #d45500; }
+    .badge-medium { background: #fff3cd; color: #856404; }
+    .badge-low { background: #d4edda; color: #155724; }
+    .badge-open { background: #e8f0fe; color: #1a73e8; }
+    .badge-resolved { background: #d4edda; color: #155724; }
+    .ai-analysis { background: #f8f9fa; border-left: 4px solid #006bb4; padding: 15px; margin-top: 10px; white-space: pre-wrap; font-size: 13px; line-height: 1.6; }
+    .evidence-block { background: #f8f9fa; padding: 15px; font-family: monospace; font-size: 12px; white-space: pre-wrap; overflow-x: auto; border-radius: 4px; }
+    .action-buttons { display: flex; gap: 10px; margin-top: 20px; }
+    .action-buttons button { padding: 8px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-resolve { background: #79a22e; color: #fff; }
+    .btn-false-positive { background: #999; color: #fff; }
+    .btn-back { background: #e0e0e0; color: #333; }
+</style>
+
+<div class="incident-detail">
+    <?php if (!$incident): ?>
+        <div style="text-align:center; padding:40px; color:#999;">Incident not found.</div>
+    <?php else: ?>
+        <div class="incident-header">
+            <h1>Incident #<?= (int)$incident->getIncidentId() ?></h1>
+            <div class="incident-meta">
+                <span class="badge badge-<?= $block->escapeHtml($incident->getSeverity()) ?>">
+                    <?= $block->escapeHtml($incident->getSeverity()) ?>
+                </span>
+                <span class="badge badge-<?= $block->escapeHtml($incident->getStatus()) ?>">
+                    <?= $block->escapeHtml($incident->getStatus()) ?>
+                </span>
+            </div>
+        </div>
+
+        <div class="incident-section">
+            <h2>Details</h2>
+            <div class="incident-field">
+                <span class="label">Type:</span>
+                <span class="value"><?= $block->escapeHtml($incident->getIncidentType()) ?></span>
+            </div>
+            <div class="incident-field">
+                <span class="label">Order:</span>
+                <span class="value"><?= $block->escapeHtml($incident->getOrderIncrementId() ?: 'N/A') ?></span>
+            </div>
+            <div class="incident-field">
+                <span class="label">Customer ID:</span>
+                <span class="value"><?= $incident->getCustomerId() ? (int)$incident->getCustomerId() : 'N/A' ?></span>
+            </div>
+            <div class="incident-field">
+                <span class="label">Created:</span>
+                <span class="value"><?= $block->escapeHtml($incident->getCreatedAt()) ?></span>
+            </div>
+            <?php if ($incident->getResolvedBy()): ?>
+                <div class="incident-field">
+                    <span class="label">Resolved By:</span>
+                    <span class="value"><?= $block->escapeHtml($incident->getResolvedBy()) ?> at <?= $block->escapeHtml($incident->getResolvedAt()) ?></span>
+                </div>
+            <?php endif; ?>
+            <div class="incident-field">
+                <span class="label">Description:</span>
+                <span class="value"><?= $block->escapeHtml($incident->getDescription()) ?></span>
+            </div>
+        </div>
+
+        <?php if ($incident->getAiAnalysis()): ?>
+            <div class="incident-section">
+                <h2>AI Analysis</h2>
+                <div class="ai-analysis"><?= $block->escapeHtml($incident->getAiAnalysis()) ?></div>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($incident->getEvidence()): ?>
+            <div class="incident-section">
+                <h2>Evidence</h2>
+                <div class="evidence-block"><?= $block->escapeHtml(json_encode(json_decode($incident->getEvidence(), true), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) ?></div>
+            </div>
+        <?php endif; ?>
+
+        <?php if (in_array($incident->getStatus(), ['open', 'investigating'])): ?>
+            <div class="action-buttons">
+                <button class="btn-resolve" onclick="resolveIncident(<?= (int)$incident->getIncidentId() ?>, 'resolved')">
+                    Mark Resolved
+                </button>
+                <button class="btn-false-positive" onclick="resolveIncident(<?= (int)$incident->getIncidentId() ?>, 'false_positive')">
+                    False Positive
+                </button>
+                <a href="<?= $block->escapeUrl($block->getBackUrl()) ?>">
+                    <button class="btn-back" type="button">Back to Incidents</button>
+                </a>
+            </div>
+
+            <script>
+                function resolveIncident(id, status) {
+                    if (!confirm('Are you sure you want to mark this incident as ' + status.replace('_', ' ') + '?')) {
+                        return;
+                    }
+                    require(['jquery'], function($) {
+                        $.ajax({
+                            url: '<?= $block->escapeUrl($block->getResolveUrl()) ?>',
+                            type: 'POST',
+                            dataType: 'json',
+                            data: { id: id, status: status, form_key: window.FORM_KEY },
+                            success: function(response) {
+                                if (response.success) {
+                                    location.reload();
+                                } else {
+                                    alert('Error: ' + response.message);
+                                }
+                            },
+                            error: function() {
+                                alert('Request failed. Please try again.');
+                            }
+                        });
+                    });
+                }
+            </script>
+        <?php else: ?>
+            <div class="action-buttons">
+                <a href="<?= $block->escapeUrl($block->getBackUrl()) ?>">
+                    <button class="btn-back" type="button">Back to Incidents</button>
+                </a>
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>
